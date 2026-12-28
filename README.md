@@ -233,8 +233,14 @@ silently ignored.**
 ## Output handling
 
 Files written to `/sandbox/output/` are returned **by reference**, not inlined
-as base64. After a run, the server moves each output under a fresh unguessable
-token and returns a compact metadata record in place of the bytes:
+as base64. Inlining a figure or PDF costs an agent roughly 920 tokens per KB of
+output; returning a short-lived capability URL plus metadata instead costs a
+near-constant ~90–100 tokens regardless of file size (≈301× less for a typical
+figure). The rationale, measurements, and security analysis are written up in
+the paper this repository supplements — see [Citation](#citation).
+
+After a run, the server moves each output under a fresh unguessable token and
+returns a compact metadata record in place of the bytes:
 
 ```json
 {
@@ -322,6 +328,29 @@ mount -o remount,size=8G /var/cache/mcp-sandbox/outputs
 Never `systemctl restart` the generated `.mount` unit — that unmounts and
 clears the tmpfs while the service holds files open. Live `remount,size=` grows
 it in place.
+
+## Citation
+
+This repository is the reference implementation accompanying:
+
+> Peter Lemenkov. *Return by Reference: Bounding Tool-Output Context Cost in
+> LLM Agents with Capability URLs* (v1.0.0). Zenodo, November 2026.
+> DOI: [10.5281/zenodo.24477585](https://doi.org/10.5281/zenodo.24477585)
+
+```bibtex
+@misc{lemenkov_2026_24477585,
+  author       = {Lemenkov, Peter},
+  title        = {Return by Reference: Bounding Tool-Output Context
+                   Cost in LLM Agents with Capability URLs
+                  },
+  month        = nov,
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {1.0.0},
+  doi          = {10.5281/zenodo.24477585},
+  url          = {https://doi.org/10.5281/zenodo.24477585},
+}
+```
 
 ## License
 
