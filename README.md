@@ -285,6 +285,35 @@ Rebuild after any change (**as the `sandbox` user**):
 sudo -u sandbox -H podman build -t mcp-sandbox:latest -f Containerfile .
 ```
 
+### A sensible default, not everything
+
+The base image aims to be a broadly useful default, not an attempt to bundle
+every scientific tool ever written. Rather than grow it without bound, extend
+it where the need actually is:
+
+- **Broadly useful and packaged in Fedora?** Add the RPM to the `Containerfile`
+  (above) and send a PR — everyone benefits and it stays reproducible in git.
+- **Niche, heavy, site-specific, or not in Fedora** (e.g. Lean 4, cvc5,
+  SageMath, Qiskit, a proprietary tool)? Don't fork the base — layer a
+  **derived image** on top of it and point `SANDBOX_IMAGE` at yours:
+
+  ```dockerfile
+  # Containerfile.site
+  FROM mcp-sandbox:latest
+  RUN dnf install -y cvc5 && dnf clean all
+  # toolchains without an RPM are fine too, as long as they are baked in at
+  # build time (never installed at runtime inside a sandbox):
+  # RUN curl -fsSL https://example.org/installer.sh | bash
+  ```
+
+  ```sh
+  sudo -u sandbox -H podman build -t mcp-sandbox-site:latest -f Containerfile.site .
+  # then set SANDBOX_IMAGE=mcp-sandbox-site:latest in /etc/sysconfig/mcp-sandbox
+  ```
+
+  A derived image keeps the shared base lean and your additions yours, and it
+  survives a base rebuild.
+
 GPU offload (OpenCL/Vulkan/CUDA) is deliberately **not** enabled: it would mean
 exposing host devices into a sandbox whose whole purpose is isolation. The
 image is CPU-only (VTK renders offscreen via software `mesa-libEGL`/llvmpipe).
