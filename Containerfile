@@ -56,6 +56,36 @@ RUN dnf install -y \
     jq \
     git-core \
     patch \
+    # Statistics (general)
+    python3-statsmodels \
+    python3-seaborn \
+    python3-networkx \
+    python3-scikit-image \
+    python3-pillow \
+    # Symbolic math / CAS
+    maxima \
+    # Astronomy / physics
+    python3-astropy \
+    python3-pint \
+    python3-uncertainties \
+    # Chemistry / materials
+    python3-ase \
+    openbabel \
+    python3-openbabel \
+    # Bioinformatics
+    python3-biopython \
+    python3-pysam \
+    EMBOSS \
+    hmmer \
+    samtools \
+    # Medical imaging / scientific visualization (headless libraries)
+    python3-vtk \
+    python3-gdcm \
+    python3-pydicom \
+    python3-nibabel \
+    # Software OpenGL (EGL + llvmpipe) for headless VTK offscreen rendering
+    mesa-libEGL \
+    mesa-dri-drivers \
     && dnf clean all
 
 # Create sandbox working directories
