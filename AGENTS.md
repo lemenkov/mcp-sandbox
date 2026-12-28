@@ -78,6 +78,33 @@ older than the TTL).
 - On SELinux the dir needs `httpd_sys_content_t` (via the mount `context=`
   option, or `semanage fcontext` + `restorecon`) or nginx gets 403s.
 
+## Memory & size limits (the knobs, and where each lives)
+
+Two independent size constraints have bitten us; they are tuned in different
+places and fail in different ways. Don't confuse them.
+
+**Per-run container caps** — hardcoded in the `podman_args` in
+`mcp_sandbox/server.py`, *not* env-configurable (unlike the timeouts):
+`--memory 2g`, `--cpus 2`, and `--tmpfs /tmp:rw,size=512m`. A run needing more
+than 2 GB RAM is OOM-killed; one writing more than 512 MB of scratch to `/tmp`
+fails with **ENOSPC inside the container**. To change a cap, edit those
+literals and **restart the service** (a code change — unlike an image rebuild,
+which needs no restart).
+
+**Host output staging tmpfs** — a *separate* filesystem with its own cap in
+`/etc/fstab` (see [The outputs filesystem](#the-outputs-filesystem) above). We
+raised it from **2 GB to 4 GB on 2026-12-27** after a burst of large figures
+hit ENOSPC within the TTL window. Grow it **live**, no restart:
+
+```sh
+mount -o remount,size=8G /var/cache/mcp-sandbox/outputs   # apply now
+# then persist the new size= in /etc/fstab
+```
+
+So a full 512 MB `/tmp` (one job's scratch) and a full 4 GB outputs tmpfs (many
+jobs' results piling up under the TTL) are different failures in different
+places — check `findmnt` to tell which.
+
 ## Dependencies
 
 Never `pip install` at runtime inside a sandbox — it does not persist across
