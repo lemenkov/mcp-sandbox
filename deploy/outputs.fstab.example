@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Peter Lemenkov <lemenkov@gmail.com>
+# SPDX-License-Identifier: Apache-2.0
+
+# Size-capped, RAM-backed tmpfs for mcp-sandbox capability outputs. Add this
+# line to /etc/fstab, create the mountpoint, then `mount /var/cache/mcp-sandbox/outputs`.
+#
+# This is a SEPARATE, small filesystem: when a burst of large outputs fills it
+# within the TTL window, run_script fails with ENOSPC even though the root
+# filesystem has plenty free. `df /` is a red herring — check it with
+# `findmnt /var/cache/mcp-sandbox/outputs`. To grow it live, with no data loss
+# and no service restart: raise size= here, then
+# `mount -o remount,size=<N>G /var/cache/mcp-sandbox/outputs` (never
+# `systemctl restart` the generated .mount unit — that clears the tmpfs while
+# the service holds files open).
+#
+# Drop the context= field on systems without SELinux. On SELinux it lets nginx
+# read the files; otherwise apply httpd_sys_content_t with semanage/restorecon.
+
+tmpfs /var/cache/mcp-sandbox/outputs tmpfs rw,nosuid,nodev,size=4G,mode=0755,uid=sandbox,gid=sandbox,context="system_u:object_r:httpd_sys_content_t:s0" 0 0

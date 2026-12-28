@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Peter Lemenkov <lemenkov@gmail.com>
+# SPDX-License-Identifier: Apache-2.0
+
+[Unit]
+Description=Run the mcp-sandbox output GC every 15 minutes
+Documentation=https://github.com/lemenkov/mcp-sandbox
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

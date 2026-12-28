@@ -1,12 +1,34 @@
 # SPDX-FileCopyrightText: 2026 Peter Lemenkov <lemenkov@gmail.com>
 # SPDX-License-Identifier: Apache-2.0
 
+# Environment for mcp-sandbox.service. Every variable is optional; the value
+# shown is the server's own built-in default. Variable names must match the
+# ones the server reads (see mcp_sandbox/server.py) — a misspelled name is
+# silently ignored, not an error.
+
+# --- Network / transport ---
 HOST=127.0.0.1
-PORT=8080
+PORT=8815
+# Transport: streamable-http (default) or stdio
+MCP_TRANSPORT=streamable-http
+
+# --- Container runtime ---
+# Image tag, resolved from the *sandbox* user's rootless podman store.
 SANDBOX_IMAGE=mcp-sandbox:latest
 DEFAULT_TIMEOUT=60
 MAX_TIMEOUT=300
-# Output-by-reference — REPLACE names with the actual ones from the code:
-SANDBOX_PUBLIC_URL=https://host.example    # base for capability links
-OUTPUT_DIR=/var/cache/mcp-sandbox/outputs  # staging directory
-OUTPUT_TTL=3600                            # seconds; keep in sync with GC timer
+
+# --- Output-by-reference (capability URLs) ---
+# Staging directory the HTTP server exposes read-only. Keep it a size-capped
+# tmpfs (deploy/outputs.fstab.example) and reap it (deploy/mcp-sandbox-gc.*).
+SANDBOX_PUBLIC_DIR=/var/cache/mcp-sandbox/outputs
+# Public base URL that maps to SANDBOX_PUBLIC_DIR through your HTTP server.
+# REQUIRED for by-reference output: if empty, outputs come back with url=null
+# and there is no way to fetch them. Must line up with the HTTP location
+# (deploy/nginx-sandbox-out.conf): <base>/<token>/<name>.
+SANDBOX_PUBLIC_BASE_URL=https://host.example/sandbox-out
+# Advertised lifetime (seconds) of a capability URL. Keep in sync with the GC
+# timer's TTL (the find -mmin value in deploy/mcp-sandbox-gc.service).
+SANDBOX_PUBLIC_TTL=3600
+# Text outputs at or below this many bytes are also inlined in the response.
+SANDBOX_INLINE_MAX_BYTES=4096

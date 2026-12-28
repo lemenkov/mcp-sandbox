@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Peter Lemenkov <lemenkov@gmail.com>
+# SPDX-License-Identifier: Apache-2.0
+
+[Unit]
+Description=mcp-sandbox output GC (delete capability files past their TTL)
+Documentation=https://github.com/lemenkov/mcp-sandbox
+
+[Service]
+Type=oneshot
+User=sandbox
+# Delete token directories older than the TTL. Keep the -mmin value in sync
+# with SANDBOX_PUBLIC_TTL (3600 s == 60 min). Sub-TTL entries are left alone:
+# their capability URLs may still be in use.
+ExecStart=/usr/bin/find /var/cache/mcp-sandbox/outputs -mindepth 1 -depth -mmin +60 -delete
